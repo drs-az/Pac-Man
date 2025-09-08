@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#12131a" />
+  <title>Pac-Man PWA</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="description" content="Installable Pac-Man Progressive Web App." />
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1>Pac‑Man <span class="badge">PWA</span></h1>
+    <div class="actions">
+      <button id="installBtn" hidden>Install</button>
+      <button id="resetBtn" title="Restart game">Reset</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <canvas id="game" width="672" height="744" aria-label="Pac-Man game board" role="img"></canvas>
+    <section class="hud">
+      <div>Score: <span id="score">0</span></div>
+      <div>Lives: <span id="lives">3</span></div>
+      <div>Level: <span id="level">1</span></div>
+      <div class="hint">Use arrow keys or WASD to move</div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <small>© 2025 Pac‑Man PWA (starter). Swipe up to add to Home Screen on iOS. </small>
+  </footer>
+
+  <script>
+    // Register Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch(console.error);
+      });
+    }
+
+    // PWA install prompt
+    let deferredPrompt;
+    const installBtn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.hidden = false;
+    });
+    installBtn?.addEventListener('click', async () => {
+      installBtn.hidden = true;
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+      }
+    });
+
+    // Reset button
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      if (window.Pacman && window.Pacman.reset) {
+        window.Pacman.reset();
+      } else {
+        location.reload();
+      }
+    });
+  </script>
+  <script src="main.js"></script>
+</body>
+</html>
